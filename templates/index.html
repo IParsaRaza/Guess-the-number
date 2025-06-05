@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Guessing Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .game-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        input[type="number"] {
+            padding: 10px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            width: 200px;
+            margin: 10px;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .guess-btn {
+            background-color: #007bff;
+            color: white;
+        }
+        .new-game-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        .reset-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        button:hover {
+            opacity: 0.8;
+        }
+        .message {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎯 Number Guessing Game</h1>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">{{ game_state.total_points }}</div>
+                <div class="stat-label">Total Points</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">{{ game_state.streak }}</div>
+                <div class="stat-label">Win Streak</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">{{ game_state.attempts }}</div>
+                <div class="stat-label">Attempts</div>
+            </div>
+        </div>
+
+        {% if game_state.message %}
+            <div class="message {% if game_state.game_over %}success{% else %}info{% endif %}">
+                {{ game_state.message }}
+            </div>
+        {% else %}
+            <div class="message info">
+                I'm thinking of a number between 1 and 100. Can you guess it?
+            </div>
+        {% endif %}
+
+        {% if not game_state.game_over %}
+            <form action="/guess" method="post">
+                <div>
+                    <input type="number" name="guess" min="1" max="100" placeholder="Enter your guess" required>
+                </div>
+                <button type="submit" class="guess-btn">Make Guess</button>
+            </form>
+        {% endif %}
+
+        <div style="margin-top: 20px;">
+            {% if game_state.game_over %}
+                <a href="/new_game"><button class="new-game-btn">Play Again</button></a>
+            {% endif %}
+            <a href="/reset"><button class="reset-btn">Reset Game</button></a>
+        </div>
+    </div>
+</body>
+</html>

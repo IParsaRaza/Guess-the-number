@@ -1,45 +1,66 @@
+
+from flask import Flask, render_template, request, session, redirect, url_for
 import random
-# Function to start the game
-def start_game():
-    streak = 0  # Keeps track of consecutive wins
-    total_points = 0  # Keeps track of the total points
+import os
 
-    print("Welcome to the Number Guessing Game!")
+app = Flask(__name__)
+app.secret_key = os.urandom(24)
 
-    while True:
-        print("\nNew Round!")
-        print("I am thinking of a number between 1 and 100.")
+@app.route('/')
+def index():
+    if 'game_state' not in session:
+        session['game_state'] = {
+            'streak': 0,
+            'total_points': 0,
+            'secret_number': random.randint(1, 100),
+            'attempts': 0,
+            'message': '',
+            'game_over': False
+        }
+    return render_template('index.html', game_state=session['game_state'])
 
-        # The computer picks a random number
-        secret_number = random.randint(1, 100)
+@app.route('/guess', methods=['POST'])
+def guess():
+    game_state = session['game_state']
+    
+    if game_state['game_over']:
+        return redirect(url_for('index'))
+    
+    try:
+        guess = int(request.form['guess'])
+        game_state['attempts'] += 1
+        
+        if guess < game_state['secret_number']:
+            game_state['message'] = f"Too low! Try again. (Attempt {game_state['attempts']})"
+        elif guess > game_state['secret_number']:
+            game_state['message'] = f"Too high! Try again. (Attempt {game_state['attempts']})"
+        else:
+            points = max(100 - (game_state['attempts'] - 1) * 10, 0)
+            game_state['total_points'] += points
+            game_state['streak'] += 1
+            game_state['message'] = f"Congratulations! You guessed {game_state['secret_number']} in {game_state['attempts']} attempts! You earned {points} points."
+            game_state['game_over'] = True
+            
+    except ValueError:
+        game_state['message'] = "Please enter a valid number!"
+    
+    session['game_state'] = game_state
+    return redirect(url_for('index'))
 
-        # Keep track of the number of guesses
-        attempts = 0
+@app.route('/new_game')
+def new_game():
+    game_state = session['game_state']
+    game_state['secret_number'] = random.randint(1, 100)
+    game_state['attempts'] = 0
+    game_state['message'] = 'New game started! Guess a number between 1 and 100.'
+    game_state['game_over'] = False
+    session['game_state'] = game_state
+    return redirect(url_for('index'))
 
-        # Start the game loop
-        while True:
-            guess = int(input("Enter your guess: "))
-            attempts += 1
+@app.route('/reset')
+def reset():
+    session.clear()
+    return redirect(url_for('index'))
 
-            if guess < secret_number:
-                print("Too low! Try again.")
-            elif guess > secret_number:
-                print("Too high! Try again.")
-            else:
-                points = max(100 - (attempts - 1) * 10, 0)  # Points decrease with each guess
-                total_points += points
-                streak += 1
-                print(f"Congratulations! You guessed the number in {attempts} attempts!")
-                print(f"You earned {points} points this round.")
-                print(f"Your streak is now {streak} wins in a row!")
-                print(f"Total points: {total_points}")
-                break
-
-        play_again = input("\nDo you want to play again? (yes/no): ").lower()
-        if play_again != "yes":
-            print(f"\nThanks for playing! Your final score is {total_points} points!")
-            print(f"Your best streak was {streak} wins in a row!")
-            break
-
-# Run the game
-start_game()
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)
